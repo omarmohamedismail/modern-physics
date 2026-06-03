@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch 5 — Wave–Particle Duality</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Base ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#04040f;
+  --bg1:#080820;
+  --bg2:#0d0d2b;
+  --bg3:#131340;
+  --cyan:#00e5ff;
+  --cyan2:#00bcd4;
+  --gold:#ffd54f;
+  --gold2:#ffb300;
+  --violet:#b39ddb;
+  --violet2:#7e57c2;
+  --green:#69ffb4;
+  --coral:#ff7c7c;
+  --text:#dde1f0;
+  --text2:#8892b0;
+  --text3:#4a5568;
+  --border:rgba(0,229,255,.12);
+  --border2:rgba(0,229,255,.25);
+  --glow:0 0 20px rgba(0,229,255,.3);
+  --glow2:0 0 40px rgba(0,229,255,.15);
+  --r:12px;
+  --r2:20px;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg0);
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
+  font-size:15px;
+  line-height:1.7;
+  overflow-x:hidden;
+  cursor:default;
+}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:var(--cyan2);border-radius:4px}
+::selection{background:rgba(0,229,255,.25);color:#fff}
+
+/* ── Canvas Background ── */
+#canvas-bg{
+  position:fixed;top:0;left:0;
+  width:100vw;height:100vh;
+  pointer-events:none;
+  z-index:0;opacity:.7;
+}
+
+/* ── Layout ── */
+.page-wrap{position:relative;z-index:1;max-width:940px;margin:0 auto;padding:0 24px 80px}
+
+/* ── Hero ── */
+.hero{
+  padding:80px 0 60px;
+  text-align:center;
+  position:relative;
+}
+.hero-badge{
+  display:inline-block;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--cyan);
+  background:rgba(0,229,255,.08);
+  border:1px solid var(--border2);
+  border-radius:50px;
+  padding:6px 18px;
+  margin-bottom:28px;
+}
+.hero h1{
+  font-family:'Cinzel',serif;
+  font-size:clamp(2.4rem,6vw,4rem);
+  font-weight:700;
+  line-height:1.15;
+  background:linear-gradient(135deg,#fff 0%,var(--cyan) 45%,var(--violet) 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  margin-bottom:18px;
+}
+.hero p{
+  font-size:17px;
+  color:var(--text2);
+  max-width:520px;
+  margin:0 auto 40px;
+  font-weight:300;
+}
+.hero-wave{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:300px;height:2px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+  opacity:.5;
+}
+
+/* ── Wave Visualizer ── */
+.wave-bar{
+  background:rgba(0,229,255,.04);
+  border:1px solid var(--border);
+  border-radius:var(--r2);
+  padding:16px 20px;
+  margin-bottom:32px;
+  overflow:hidden;
+}
+#wave-canvas{width:100%;height:60px;display:block}
+
+/* ── Nav Tabs ── */
+.nav{
+  display:flex;gap:6px;
+  background:rgba(255,255,255,.03);
+  border:1px solid var(--border);
+  border-radius:50px;
+  padding:6px;
+  margin-bottom:36px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{
+  flex-shrink:0;
+  padding:9px 22px;
+  border-radius:50px;
+  border:none;
+  background:transparent;
+  color:var(--text2);
+  font-family:'Outfit',sans-serif;
+  font-size:13.5px;
+  font-weight:500;
+  cursor:pointer;
+  transition:all .25s;
+  display:flex;align-items:center;gap:8px;
+  white-space:nowrap;
+}
+.nav-btn svg{width:15px;height:15px;opacity:.7}
+.nav-btn:hover{color:var(--text);background:rgba(0,229,255,.06)}
+.nav-btn.active{
+  background:linear-gradient(135deg,rgba(0,229,255,.18),rgba(179,157,219,.12));
+  color:#fff;
+  border:1px solid var(--border2);
+  box-shadow:0 0 16px rgba(0,229,255,.15);
+}
+
+/* ── Sections ── */
+.section{display:none;animation:fadeUp .4s ease}
+.section.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Cards ── */
+.card{
+  background:linear-gradient(145deg,rgba(13,13,43,.9),rgba(8,8,32,.9));
+  border:1px solid var(--border);
+  border-radius:var(--r2);
+  padding:24px 28px;
+  margin-bottom:16px;
+  transition:all .3s;
+  position:relative;
+  overflow:hidden;
+}
+.card::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+  opacity:0;transition:.3s;
+}
+.card:hover{
+  border-color:var(--border2);
+  transform:translateY(-2px);
+  box-shadow:var(--glow2);
+}
+.card:hover::before{opacity:1}
+
+.card-accent{border-left:3px solid var(--cyan)}
+.card-gold{border-left:3px solid var(--gold)}
+.card-violet{border-left:3px solid var(--violet)}
+.card-green{border-left:3px solid var(--green)}
+.card-coral{border-left:3px solid var(--coral)}
+
+/* ── Typography ── */
+.section-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--cyan);
+  opacity:.8;
+  margin-bottom:6px;
+  display:block;
+}
+.card-title{
+  font-family:'Cinzel',serif;
+  font-size:17px;
+  font-weight:600;
+  color:#fff;
+  margin-bottom:10px;
+  display:flex;align-items:center;gap:10px;
+}
+.card-title .icon{
+  width:30px;height:30px;
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;flex-shrink:0;
+}
+h2.page-title{
+  font-family:'Cinzel',serif;
+  font-size:22px;
+  font-weight:600;
+  color:#fff;
+  margin-bottom:20px;
+  display:flex;align-items:center;gap:12px;
+}
+h2.page-title::after{
+  content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,var(--border2),transparent);
+}
+
+/* ── Bullets ── */
+.bullets{list-style:none;padding:0}
+.bullets li{
+  padding:5px 0 5px 22px;
+  font-size:14px;
+  color:var(--text2);
+  position:relative;
+}
+.bullets li::before{
+  content:'›';
+  position:absolute;left:6px;
+  color:var(--cyan);
+  font-weight:700;
+}
+
+/* ── Formula Box ── */
+.formula{
+  display:inline-flex;
+  align-items:center;gap:10px;
+  background:rgba(0,229,255,.07);
+  border:1px solid rgba(0,229,255,.2);
+  border-radius:var(--r);
+  padding:10px 16px;
+  margin-top:12px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:14.5px;
+  color:var(--cyan);
+}
+.formula .label{
+  font-size:11px;
+  color:var(--text3);
+  font-family:'Outfit',sans-serif;
+  font-weight:400;
+  letter-spacing:.05em;
+  margin-right:4px;
+}
+.formula-block{
+  background:rgba(0,0,0,.3);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:16px 20px;
+  font-family:'JetBrains Mono',monospace;
+  margin-top:14px;
+}
+.formula-block .f-row{
+  display:flex;align-items:baseline;gap:12px;
+  padding:4px 0;
+  border-bottom:1px solid rgba(255,255,255,.04);
+}
+.formula-block .f-row:last-child{border:none}
+.formula-block .f-name{font-size:11px;color:var(--text3);min-width:140px}
+.formula-block .f-eq{font-size:14px;color:var(--gold)}
+
+/* ── Overview Grid ── */
+.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:600px){.overview-grid{grid-template-columns:1fr}}
+.ov-card{
+  background:rgba(13,13,43,.8);
+  border:1px solid var(--border);
+  border-radius:var(--r2);
+  padding:22px;
+  transition:.25s;
+}
+.ov-card:hover{border-color:var(--border2);box-shadow:var(--glow2)}
+.ov-number{
+  font-family:'JetBrains Mono',monospace;
+  font-size:32px;
+  font-weight:700;
+  line-height:1;
+  margin-bottom:10px;
+}
+.ov-badge{
+  display:inline-block;
+  font-size:11px;
+  font-family:'JetBrains Mono',monospace;
+  padding:3px 10px;
+  border-radius:50px;
+  margin-bottom:8px;
+  border:1px solid;
+}
+.roadmap-item{
+  display:flex;align-items:center;gap:14px;
+  padding:13px 0;
+  border-bottom:1px solid rgba(255,255,255,.05);
+}
+.roadmap-item:last-child{border:none}
+.roadmap-num{
+  width:34px;height:34px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cinzel',serif;
+  font-size:14px;
+  font-weight:600;
+  flex-shrink:0;
+  border:1px solid;
+}
+
+/* ── Calculator ── */
+.calc-wrap{
+  background:linear-gradient(145deg,rgba(13,13,43,.95),rgba(8,8,32,.95));
+  border:1px solid var(--border2);
+  border-radius:var(--r2);
+  padding:28px;
+  box-shadow:var(--glow2);
+}
+.formula-tabs{
+  display:flex;gap:6px;flex-wrap:wrap;
+  margin-bottom:24px;
+}
+.ftab{
+  padding:7px 16px;
+  border-radius:50px;
+  border:1px solid var(--border);
+  background:transparent;
+  color:var(--text2);
+  font-family:'Outfit',sans-serif;
+  font-size:12.5px;
+  cursor:pointer;
+  transition:.2s;
+}
+.ftab:hover{border-color:var(--border2);color:var(--text)}
+.ftab.active{
+  background:rgba(0,229,255,.12);
+  border-color:var(--cyan);
+  color:var(--cyan);
+}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+@media(max-width:560px){.field-grid{grid-template-columns:1fr}}
+.field label{
+  display:block;
+  font-size:12px;
+  color:var(--text2);
+  margin-bottom:6px;
+  font-family:'JetBrains Mono',monospace;
+}
+.field input,.field select{
+  width:100%;
+  background:rgba(0,0,0,.4);
+  border:1px solid var(--border2);
+  border-radius:var(--r);
+  padding:11px 14px;
+  color:var(--text);
+  font-family:'JetBrains Mono',monospace;
+  font-size:14px;
+  outline:none;
+  transition:.2s;
+}
+.field input:focus,.field select:focus{
+  border-color:var(--cyan);
+  box-shadow:0 0 0 3px rgba(0,229,255,.1);
+}
+.field input::placeholder{color:var(--text3)}
+.field select option{background:#0d0d2b}
+.calc-btn{
+  width:100%;
+  padding:14px;
+  border-radius:var(--r);
+  border:none;
+  background:linear-gradient(135deg,rgba(0,229,255,.2),rgba(179,157,219,.15));
+  border:1px solid var(--cyan);
+  color:var(--cyan);
+  font-family:'Cinzel',serif;
+  font-size:15px;
+  letter-spacing:.08em;
+  cursor:pointer;
+  transition:.25s;
+}
+.calc-btn:hover{
+  background:linear-gradient(135deg,rgba(0,229,255,.35),rgba(179,157,219,.25));
+  box-shadow:var(--glow);
+  transform:translateY(-1px);
+}
+.calc-btn:active{transform:translateY(0)}
+.result-box{
+  display:none;
+  margin-top:20px;
+  background:rgba(0,229,255,.05);
+  border:1px solid rgba(0,229,255,.3);
+  border-radius:var(--r2);
+  padding:24px;
+  animation:fadeUp .3s ease;
+}
+.result-box.show{display:block}
+.result-box.err{
+  background:rgba(255,124,124,.06);
+  border-color:rgba(255,124,124,.3);
+}
+.result-row{
+  display:flex;align-items:baseline;gap:12px;
+  margin-bottom:12px;
+}
+.result-row:last-of-type{margin-bottom:0}
+.result-key{
+  font-size:12px;
+  color:var(--text2);
+  font-family:'JetBrains Mono',monospace;
+  min-width:200px;
+}
+.result-val{
+  font-family:'JetBrains Mono',monospace;
+  font-size:20px;
+  font-weight:700;
+  color:var(--cyan);
+}
+.result-unit{font-size:14px;color:var(--text2);font-weight:400;margin-left:4px}
+.result-note{
+  font-size:12.5px;
+  color:var(--text2);
+  margin-top:14px;
+  padding-top:14px;
+  border-top:1px solid var(--border);
+}
+
+/* ── Constants Panel ── */
+.constants{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:10px;
+  margin-top:20px;
+}
+.const-item{
+  background:rgba(0,0,0,.3);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:10px 14px;
+}
+.const-name{font-size:11px;color:var(--text3);margin-bottom:3px}
+.const-val{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--gold)}
+
+/* ── EM Spectrum ── */
+.spectrum-bar{
+  height:52px;
+  border-radius:var(--r);
+  background:linear-gradient(90deg,
+    #7b00d4 0%,#5200a8 8%,
+    #2600c8 16%,#1400e0 24%,
+    #0024ff 30%,#0066ff 36%,
+    #00b4d8 42%,#00d4aa 48%,
+    #00ff7f 54%,#80ff00 60%,
+    #ffee00 66%,#ffaa00 72%,
+    #ff6600 78%,#ff2200 84%,
+    #c80000 90%,#800000 100%
+  );
+  margin-bottom:10px;
+  position:relative;
+  overflow:hidden;
+}
+.spectrum-bar::after{
+  content:'';
+  position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 40%,rgba(255,255,255,.06) 50%,transparent 60%);
+  animation:shimmer 3s linear infinite;
+}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+.spec-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-bottom:24px}
+
+.spec-row{
+  display:grid;
+  grid-template-columns:14px 120px 140px 1fr;
+  align-items:center;
+  gap:14px;
+  padding:12px 0;
+  border-bottom:1px solid rgba(255,255,255,.05);
+  cursor:default;
+  transition:.2s;
+}
+.spec-row:last-child{border:none}
+.spec-row:hover{background:rgba(0,229,255,.03);border-radius:var(--r);padding:12px 10px;margin:0 -10px}
+.spec-dot{width:12px;height:12px;border-radius:50%}
+.spec-name{font-size:14px;font-weight:500;color:var(--text)}
+.spec-range{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold)}
+.spec-note{font-size:12.5px;color:var(--text2)}
+
+.vis-band{
+  display:flex;height:42px;border-radius:var(--r);overflow:hidden;margin-bottom:8px;
+}
+.vis-seg{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+.vis-seg span{font-size:9px;color:rgba(255,255,255,.7);font-family:'JetBrains Mono',monospace}
+
+/* ── Comparison Table ── */
+.compare-table{width:100%;border-collapse:collapse;margin-top:12px}
+.compare-table th{
+  background:rgba(0,229,255,.08);
+  padding:12px 16px;
+  font-family:'Cinzel',serif;
+  font-size:13px;
+  color:var(--cyan);
+  text-align:center;
+  border:1px solid var(--border);
+}
+.compare-table th:first-child{text-align:left;color:var(--text2)}
+.compare-table td{
+  padding:11px 16px;
+  border:1px solid var(--border);
+  font-size:13.5px;
+  text-align:center;
+}
+.compare-table td:first-child{
+  color:var(--text2);
+  font-size:13px;
+  text-align:left;
+  background:rgba(0,0,0,.2);
+}
+.compare-table tr:hover td{background:rgba(0,229,255,.03)}
+
+/* ── Chips/Tags ── */
+.chip{
+  display:inline-block;
+  font-size:12px;
+  padding:3px 10px;
+  border-radius:50px;
+  border:1px solid var(--border);
+  color:var(--text2);
+  margin:3px;
+}
+
+/* ── Glow accents ── */
+.glow-cyan{color:var(--cyan);text-shadow:0 0 8px rgba(0,229,255,.4)}
+.glow-gold{color:var(--gold);text-shadow:0 0 8px rgba(255,213,79,.4)}
+.glow-violet{color:var(--violet);text-shadow:0 0 8px rgba(179,157,219,.4)}
+
+/* ── Divider ── */
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);margin:24px 0}
+
+/* ── Tooltip ── */
+.tip{
+  position:relative;display:inline-block;
+  border-bottom:1px dashed var(--text3);
+  cursor:help;
+}
+.tip::after{
+  content:attr(data-tip);
+  position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  border-radius:var(--r);
+  padding:7px 12px;
+  font-size:12px;
+  color:var(--text);
+  white-space:nowrap;
+  pointer-events:none;
+  opacity:0;transition:.2s;
+  z-index:100;
+}
+.tip:hover::after{opacity:1}
+
+/* ── Footer ── */
+.footer{
+  text-align:center;
+  padding:40px 0 20px;
+  font-size:12px;
+  color:var(--text3);
+  font-family:'JetBrains Mono',monospace;
+  border-top:1px solid var(--border);
+  margin-top:60px;
+}
+</style>
+</head>
+<body>
+
+<canvas id="canvas-bg"></canvas>
+
+<div class="page-wrap">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge">Modern Physics · Chapter 5</div>
+    <h1>Wave–Particle<br>Duality</h1>
+    <p>From Planck's quanta to the electron microscope — the quantum revolution explained</p>
+    <div class="hero-wave"></div>
+  </div>
+
+  <!-- Live Wave Visualizer -->
+  <div class="wave-bar">
+    <canvas id="wave-canvas"></canvas>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="nav" role="navigation">
+    <button class="nav-btn active" data-tab="overview" onclick="switchTab(this,'overview')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Overview
+    </button>
+    <button class="nav-btn" data-tab="blackbody" onclick="switchTab(this,'blackbody')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l5 3"/></svg>
+      Black Body
+    </button>
+    <button class="nav-btn" data-tab="photoelectric" onclick="switchTab(this,'photoelectric')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Photoelectric
+    </button>
+    <button class="nav-btn" data-tab="compton" onclick="switchTab(this,'compton')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>
+      Compton
+    </button>
+    <button class="nav-btn" data-tab="debroglie" onclick="switchTab(this,'debroglie')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/></svg>
+      De Broglie
+    </button>
+    <button class="nav-btn" data-tab="calculator" onclick="switchTab(this,'calculator')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h4"/></svg>
+      Calculator
+    </button>
+    <button class="nav-btn" data-tab="spectrum" onclick="switchTab(this,'spectrum')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 2a10 10 0 0 0 0 20"/><path d="M2 12h20"/></svg>
+      EM Spectrum
+    </button>
+  </nav>
+
+  <!-- ═══ OVERVIEW ═══ -->
+  <section id="tab-overview" class="section active">
+    <h2 class="page-title">Chapter Overview</h2>
+
+    <div class="overview-grid">
+      <div class="ov-card">
+        <div class="ov-badge" style="color:#b39ddb;border-color:#b39ddb44;background:rgba(179,157,219,.06)">Classical Physics</div>
+        <p style="font-size:14px;color:var(--text2);line-height:1.7">Studies observable phenomena in daily life at macroscopic scale.</p>
+        <div style="margin-top:12px">
+          <span class="chip">light</span><span class="chip">heat</span><span class="chip">energy</span><span class="chip">waves</span>
+        </div>
+        <div class="formula" style="margin-top:14px">Reflection · Refraction · Diffraction</div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-badge" style="color:var(--cyan);border-color:rgba(0,229,255,.3);background:rgba(0,229,255,.06)">Quantum Physics</div>
+        <p style="font-size:14px;color:var(--text2);line-height:1.7">Interprets phenomena at atomic, molecular, and subatomic levels.</p>
+        <div style="margin-top:12px">
+          <span class="chip">atomic spectra</span><span class="chip">e⁻ behavior</span>
+        </div>
+        <div class="formula" style="margin-top:14px">Atomic · Molecular · Subatomic</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:rgba(0,229,255,.1)">🗺</div>Chapter Roadmap</div>
+      <div class="roadmap-item">
+        <div class="roadmap-num" style="color:var(--gold);border-color:var(--gold);background:rgba(255,213,79,.06)">I</div>
+        <div>
+          <div style="font-size:14.5px;font-weight:500;color:#fff">Black Body Radiation</div>
+          <div style="font-size:12.5px;color:var(--text2);font-family:'JetBrains Mono',monospace">Planck: E = nhν — energy is quantized</div>
+        </div>
+      </div>
+      <div class="roadmap-item">
+        <div class="roadmap-num" style="color:var(--cyan);border-color:var(--cyan);background:rgba(0,229,255,.06)">II</div>
+        <div>
+          <div style="font-size:14.5px;font-weight:500;color:#fff">Photoelectric Effect</div>
+          <div style="font-size:12.5px;color:var(--text2);font-family:'JetBrains Mono',monospace">Einstein: hν = Eᵥᵥ + KE — photons liberate electrons</div>
+        </div>
+      </div>
+      <div class="roadmap-item">
+        <div class="roadmap-num" style="color:var(--violet);border-color:var(--violet);background:rgba(179,157,219,.06)">III</div>
+        <div>
+          <div style="font-size:14.5px;font-weight:500;color:#fff">Compton Effect</div>
+          <div style="font-size:12.5px;color:var(--text2);font-family:'JetBrains Mono',monospace">P_L = E/c = h/λ — photons have momentum</div>
+        </div>
+      </div>
+      <div class="roadmap-item">
+        <div class="roadmap-num" style="color:var(--green);border-color:var(--green);background:rgba(105,255,180,.06)">IV</div>
+        <div>
+          <div style="font-size:14.5px;font-weight:500;color:#fff">De Broglie Equation</div>
+          <div style="font-size:12.5px;color:var(--text2);font-family:'JetBrains Mono',monospace">λ = h/mv — matter has wave nature</div>
+        </div>
+      </div>
+      <div class="roadmap-item" style="border:none">
+        <div class="roadmap-num" style="color:var(--coral);border-color:var(--coral);background:rgba(255,124,124,.06)">V</div>
+        <div>
+          <div style="font-size:14.5px;font-weight:500;color:#fff">Electron Microscope</div>
+          <div style="font-size:12.5px;color:var(--text2);font-family:'JetBrains Mono',monospace">λ² = h²/2meV — duality in application</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick formula sheet -->
+    <div class="card card-gold">
+      <div class="card-title"><div class="icon" style="background:rgba(255,213,79,.1)">📐</div>Master Formula Sheet</div>
+      <div class="formula-block">
+        <div class="f-row"><span class="f-name">Photon energy</span><span class="f-eq">E = hν = hc/λ = mc²</span></div>
+        <div class="f-row"><span class="f-name">Photon momentum</span><span class="f-eq">P_L = mc = hν/c = h/λ</span></div>
+        <div class="f-row"><span class="f-name">Wien's law</span><span class="f-eq">λ_max × T = 2.898 × 10⁻³ m·K</span></div>
+        <div class="f-row"><span class="f-name">Work function</span><span class="f-eq">E_w = hν_c = hc/λ_c</span></div>
+        <div class="f-row"><span class="f-name">Photoelectric</span><span class="f-eq">E = E_w + KE  →  hν = hν_c + ½mₑv²</span></div>
+        <div class="f-row"><span class="f-name">De Broglie</span><span class="f-eq">λ = h/p = h/mv</span></div>
+        <div class="f-row"><span class="f-name">CRT electron speed</span><span class="f-eq">eV = ½mₑv²</span></div>
+        <div class="f-row"><span class="f-name">Electron microscope</span><span class="f-eq">λ² = h² / (2mₑeV)</span></div>
+        <div class="f-row"><span class="f-name">Radiation force</span><span class="f-eq">F = 2P_w / c</span></div>
+        <div class="f-row"><span class="f-name">Celsius → Kelvin</span><span class="f-eq">T_K = T_°C + 273</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ BLACK BODY ═══ -->
+  <section id="tab-blackbody" class="section">
+    <h2 class="page-title">Black Body Radiation</h2>
+
+    <div class="card card-gold">
+      <div class="card-title"><div class="icon" style="background:rgba(255,213,79,.1)">⬛</div>What is a black body?</div>
+      <p style="color:var(--text2);font-size:14px;margin-bottom:12px">A <span class="tip" data-tip="Theoretical — not found in nature">perfect black body</span> absorbs <em>all</em> incident wavelengths and re-emits them thermally. The Sun (≈6000 K) and incandescent lamps (≈3000 K) approximate one.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+        <div style="background:rgba(255,213,79,.06);border:1px solid rgba(255,213,79,.15);border-radius:var(--r);padding:14px">
+          <div class="glow-gold" style="font-size:13px;font-weight:600;margin-bottom:6px">Sun — 6000 K</div>
+          <div style="font-size:13px;color:var(--text2)">50% Infrared<br>40% Visible<br>10% UV / Rest</div>
+        </div>
+        <div style="background:rgba(255,213,79,.04);border:1px solid rgba(255,213,79,.1);border-radius:var(--r);padding:14px">
+          <div class="glow-gold" style="font-size:13px;font-weight:600;margin-bottom:6px">Lamp — 3000 K</div>
+          <div style="font-size:13px;color:var(--text2)">80% Infrared<br>20% Visible</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-accent">
+      <div class="card-title"><div class="icon" style="background:rgba(0,229,255,.1)">📈</div>Planck Curve — 4 Key Features</div>
+      <ul class="bullets">
+        <li>At very short and very long wavelengths, intensity <strong style="color:#fff">tends to zero</strong></li>
+        <li>Intensity reaches a <strong style="color:var(--cyan)">maximum at a specific wavelength</strong> (λ_max)</li>
+        <li>Increasing temperature → intensity increases, area under curve increases, <strong style="color:var(--cyan)">λ_max decreases</strong></li>
+        <li>The curve applies universally to <strong style="color:#fff">any glowing body</strong></li>
+      </ul>
+      <div class="formula"><span class="label">Spectral irradiance</span>I_L = P_w / A = E / (A·t) = nhν / (A·t)</div>
+    </div>
+
+    <div class="card card-gold">
+      <div class="card-title"><div class="icon" style="background:rgba(255,213,79,.1)">📏</div>Wien's Displacement Law</div>
+      <ul class="bullets">
+        <li>λ_max is inversely proportional to temperature: <span class="glow-gold">λ_max ∝ 1/T</span></li>
+        <li>Ratio form: λ_max₁ / λ_max₂ = T₂ / T₁</li>
+        <li>Hotter objects emit at shorter (bluer) wavelengths</li>
+      </ul>
+      <div class="formula"><span class="label">Wien</span>λ_max × T = 2.898 × 10⁻³ m·K</div>
+    </div>
+
+    <div class="card card-violet">
+      <div class="card-title"><div class="icon" style="background:rgba(179,157,219,.1)">⚛</div>Planck's Explanation</div>
+      <p style="color:var(--text2);font-size:14px;margin-bottom:10px">Radiation consists of millions of tiny packets of energy — <strong style="color:#fff">photons</strong> — produced by vibrating atoms. Energy is quantized, not continuous.</p>
+      <ul class="bullets">
+        <li>Each photon: E = hν (ν = frequency of vibration)</li>
+        <li>Atoms in <span class="tip" data-tip="Lowest energy state">ground level</span> emit no radiation</li>
+        <li>Excited atoms returning to lower levels emit photons</li>
+        <li>Total energy: E_total = nhν (n = integer, ν = constant per body)</li>
+        <li>Intensity depends on: number of photons × frequency</li>
+        <li>Increasing ν → number of photons <strong style="color:var(--coral)">decreases</strong></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:rgba(105,255,180,.1)">🛰</div>Applications</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div style="padding:12px;background:rgba(0,0,0,.2);border-radius:var(--r);border:1px solid var(--border)">
+          <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">Remote Sensing</div>
+          <div style="font-size:12.5px;color:var(--text2)">Satellites map Earth using IR, visible light, and microwaves to identify natural resources</div>
+        </div>
+        <div style="padding:12px;background:rgba(0,0,0,.2);border-radius:var(--r);border:1px solid var(--border)">
+          <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">Night Vision</div>
+          <div style="font-size:12.5px;color:var(--text2)">Military detects moving objects in dark via their thermal emission</div>
+        </div>
+        <div style="padding:12px;background:rgba(0,0,0,.2);border-radius:var(--r);border:1px solid var(--border)">
+          <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">Medical Imaging</div>
+          <div style="font-size:12.5px;color:var(--text2)">Thermal tomography for tumor detection and embryology</div>
+        </div>
+        <div style="padding:12px;background:rgba(0,0,0,.2);border-radius:var(--r);border:1px solid var(--border)">
+          <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">Criminology</div>
+          <div style="font-size:12.5px;color:var(--text2)">Heat radiation from a person lingers after they leave a scene</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ PHOTOELECTRIC ═══ -->
+  <section id="tab-photoelectric" class="section">
+    <h2 class="page-title">Photoelectric Effect</h2>
+
+    <div class="card card-accent">
+      <div class="card-title"><div class="icon" style="background:rgba(0,229,255,.1)">⚡</div>Surface Potential Barrier</div>
+      <p style="color:var(--text2);font-size:14px">The <span class="glow-cyan">surface potential barrier</span> is the attractive force that binds surface electrons to the metal and prevents them from escaping. To liberate an electron, a photon must supply enough energy to overcome this barrier.</p>
+    </div>
+
+    <div class="card card-gold">
+      <div class="card-title"><div class="icon" style="background:rgba(255,213,79,.1)">💡</div>Einstein's Explanation</div>
+      <p style="color:var(--text2);font-size:14px;margin-bottom:12px">Liberation of electrons depends on the <strong style="color:#fff">energy (frequency)</strong> of light — <em>not</em> its intensity or exposure time.</p>
+
+      <div style="display:grid;gap:10px;margin-top:4px">
+        <div style="background:rgba(255,124,124,.08);border:1px solid rgba(255,124,124,.2);border-radius:var(--r);padding:12px 16px">
+          <span style="color:var(--coral);font-weight:600;font-family:'JetBrains Mono',monospace">① E &lt; E_w</span>
+          <span style="color:var(--text2);font-size:13.5px;margin-left:10px">No electrons emitted — regardless of intensity or time</span>
+        </div>
+        <div style="background:rgba(255,213,79,.06);border:1px solid rgba(255,213,79,.2);border-radius:var(--r);padding:12px 16px">
+          <span style="color:var(--gold);font-weight:600;font-family:'JetBrains Mono',monospace">② E = E_w</span>
+          <span style="color:var(--text2);font-size:13.5px;margin-left:10px">Electron just barely liberated — KE = 0</span>
+        </div>
+        <div style="background:rgba(105,255,180,.06);border:1px solid rgba(105,255,180,.2);border-radius:var(--r);padding:12px 16px">
+          <span style="color:var(--green);font-weight:600;font-family:'JetBrains Mono',monospace">③ E &gt; E_w</span>
+          <span style="color:var(--text2);font-size:13.5px;margin-left:10px">Electron liberated with KE = E − E_w</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-violet">
+      <div class="card-title"><div class="icon" style="background:rgba(179,157,219,.1)">🔑</div>Key Definitions</div>
+      <div class="formula-block">
+        <div class="f-row"><span class="f-name">Work function E_w</span><span class="f-eq">Minimum energy to liberate an electron = hν_c = hc/λ_c</span></div>
+        <div class="f-row"><span class="f-name">Critical frequency ν_c</span><span class="f-eq">Minimum ν needed — liberates electron with KE = 0</span></div>
+        <div class="f-row"><span class="f-name">Critical wavelength λ_c</span><span class="f-eq">Maximum λ that can liberate an electron</span></div>
+        <div class="f-row"><span class="f-name">Stopping potential V_s</span><span class="f-eq">Voltage needed to stop emitted electrons: eV_s = KE_max</span></div>
+      </div>
+      <div class="formula" style="display:block;margin-top:14px">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Full photoelectric equation</div>
+        hν = hν_c + ½mₑv² &nbsp;&nbsp;&nbsp;⟹&nbsp;&nbsp;&nbsp; KE = hν − E_w
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:rgba(0,229,255,.1)">📊</div>KE vs Frequency Graph</div>
+      <ul class="bullets">
+        <li>Graph of KE vs ν is a straight line with slope = h (Planck's constant)</li>
+        <li>x-intercept = critical frequency ν_c (KE = 0 here)</li>
+        <li>y-intercept magnitude = work function E_w (negative)</li>
+        <li>Gradient = ΔKE/Δν = h = constant (same for all metals)</li>
+      </ul>
+      <div class="formula"><span class="label">Gradient</span>Slope = ΔKE / Δν = h = 6.626 × 10⁻³⁴ J·s</div>
+    </div>
+  </section>
+
+  <!-- ═══ COMPTON ═══ -->
+  <section id="tab-compton" class="section">
+    <h2 class="page-title">Compton Effect</h2>
+
+    <div class="card card-violet">
+      <div class="card-title"><div class="icon" style="background:rgba(179,157,219,.1)">💥</div>The Collision</div>
+      <p style="color:var(--text2);font-size:14px;margin-bottom:12px">An X-ray photon collides with a <strong style="color:#fff">free electron</strong> at rest. After the collision:</p>
+      <ul class="bullets">
+        <li>The photon scatters at angle φ with <span class="glow-violet">reduced frequency</span> (ν′ &lt; ν)</li>
+        <li>The electron recoils at angle θ with <span class="glow-cyan">increased kinetic energy</span></li>
+        <li>Both <strong style="color:#fff">energy</strong> and <strong style="color:#fff">momentum</strong> are conserved (particle model)</li>
+      </ul>
+      <div class="formula-block" style="margin-top:14px">
+        <div class="f-row"><span class="f-name">Conservation of energy</span><span class="f-eq">E + KE_before = E′ + KE_after</span></div>
+        <div class="f-row"><span class="f-name">Incident photon E</span><span class="f-eq">E = hν &nbsp;&nbsp; P_L = E/c = hν/c = h/λ</span></div>
+        <div class="f-row"><span class="f-name">Scattered photon E′</span><span class="f-eq">E′ = hν′ &nbsp;&nbsp; P_L = E′/c &nbsp;&nbsp; (ν′ &lt; ν)</span></div>
+        <div class="f-row"><span class="f-name">Electron momentum</span><span class="f-eq">(P_e) = mₑv</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:rgba(0,229,255,.1)">⚖</div>Wave vs Particle Model</div>
+      <table class="compare-table">
+        <tr>
+          <th></th>
+          <th>Wave Model (macroscopic)</th>
+          <th>Particle Model (microscopic)</th>
+        </tr>
+        <tr>
+          <td>Wavelength λ condition</td>
+          <td style="color:var(--cyan)">λ ≪ body size &amp; λ ≫ interparticle spacing</td>
+          <td style="color:var(--violet)">λ ≈ or &gt; interparticle spacing</td>
+        </tr>
+        <tr>
+          <td>Examples</td>
+          <td style="color:var(--cyan)">Reflection, Refraction,<br>Interference, Diffraction</td>
+          <td style="color:var(--violet)">Compton effect,<br>Photoelectric cell,<br>X-ray penetration</td>
+        </tr>
+        <tr>
+          <td>Scale</td>
+          <td>Objects much larger than λ</td>
+          <td>Atoms, electrons — λ ≥ interatomic distance</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card card-accent">
+      <div class="card-title"><div class="icon" style="background:rgba(0,229,255,.1)">🔫</div>Force on a Reflective Surface</div>
+      <p style="color:var(--text2);font-size:14px;margin-bottom:10px">When a beam of photons reflects from a surface, each photon's momentum reverses, exerting a force.</p>
+      <div class="formula-block">
+        <div class="f-row"><span class="f-name">Momentum change per photon</span><span class="f-eq">ΔP_L = mc − (−mc) = 2mc</span></div>
+        <div class="f-row"><span class="f-name">Rate × momentum</span><span class="f-eq">ΔP_L · Φ_L = (2hν/c) · Φ_L</span></div>
+        <div class="f-row"><span class="f-name">Total force</span><span class="f-eq">F = 2P_w / c &nbsp;&nbsp; where P_w = hνΦ_L = hcΦ_L/λ</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ DE BROGLIE ═══ -->
+  <section id="tab-debroglie" class="section">
+    <h2 class="page-title">De Broglie Equation</h2>
+
+    <div class="card card-green">
+      <div class="card-title"><div class="icon" style="background:rgba(105,255,180,.1)">〰</div>Matter Has Wave Nature</div>
+      <p style="color:var(--text2);font-size:14px;margin-bottom:12px">De Broglie proposed that <em>all matter</em> — not just light — has an associated wavelength. The smaller the momentum, the larger the wavelength.</p>
+      <div class="formula-block">
+        <div class="f-row"><span class="f-name">De Broglie (particle)</span><span class="f-eq">λ = h / p = h / mv</span></div>
+        <div class="f-row"><span class="f-name">De Broglie (photon)</span><span class="f-eq">λ = h / (hν/c) = hc / hν = c/ν ✓</span></div>
+        <div class="f-row"><span class="f-name">From c = λν</span><span class="f-eq">λ = c/ν &nbsp;→&nbsp; ν = c/λ &nbsp;→&nbsp; h/λ = hν/c = E/c = P_L</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:rgba(0,229,255,.1)">⚡</div>Photon vs Electron — Comparison</div>
+      <table class="compare-table">
+        <tr><th></th><th>The Photon</th><th>The Electron</th></tr>
+        <tr>
+          <td>Nature</td>
+          <td style="color:var(--gold)">Quantum of energy<br>No charge</td>
+          <td style="color:var(--cyan)">Particle with negative charge</td>
+        </tr>
+        <tr>
+          <td>Acceleration</td>
+          <td style="color:var(--coral)">Cannot be accelerated<br>(travels at c always)</td>
+          <td style="color:var(--green)">Can be accelerated<br>by electric field</td>
+        </tr>
+        <tr>
+          <td>Mass</td>
+          <td>Has mass during motion;<br>at rest, mass converts to energy: E = mc²</td>
+          <td>mₑ = 9.1 × 10⁻³¹ kg<br>Constant at all speeds</td>
+        </tr>
+        <tr>
+          <td>Wavelength</td>
+          <td style="font-family:'JetBrains Mono',monospace;font-size:12px">λ = h/P_L = hc/hν = c/ν</td>
+          <td style="font-family:'JetBrains Mono',monospace;font-size:12px">λ = h/mₑv</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card card-accent">
+      <div class="card-title"><div class="icon" style="background:rgba(0,229,255,.1)">🔬</div>Electron Microscope</div>
+      <ul class="bullets">
+        <li><strong style="color:#fff">Idea:</strong> Wave-particle duality of electrons</li>
+        <li><strong style="color:#fff">Usage:</strong> Seeing extremely tiny objects — atoms, molecules</li>
+        <li>Increasing voltage V between cathode and anode → electrons accelerate → speed increases → <span class="glow-cyan">λ decreases</span></li>
+        <li>When λ ≤ dimensions of the object, it becomes resolvable</li>
+        <li>Far better resolution than optical microscopes (λ of electrons ≪ λ of light)</li>
+      </ul>
+      <div class="formula-block" style="margin-top:14px">
+        <div class="f-row"><span class="f-name">CRT / e⁻ microscope</span><span class="f-eq">eV = ½mₑv²  →  v = √(2eV/mₑ)</span></div>
+        <div class="f-row"><span class="f-name">Wavelength from V</span><span class="f-eq">λ = h / mₑv  →  λ² = h² / (2mₑeV)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CALCULATOR ═══ -->
+  <section id="tab-calculator" class="section">
+    <h2 class="page-title">Formula Calculator</h2>
+
+    <div class="calc-wrap">
+      <div style="margin-bottom:18px">
+        <label class="section-label">Select formula</label>
+        <div class="formula-tabs">
+          <button class="ftab active" onclick="setFormula(this,'wiens')">Wien's Law</button>
+          <button class="ftab" onclick="setFormula(this,'photon')">Photon Energy</button>
+          <button class="ftab" onclick="setFormula(this,'photo')">Photoelectric</button>
+          <button class="ftab" onclick="setFormula(this,'debroglie')">De Broglie</button>
+          <button class="ftab" onclick="setFormula(this,'crt')">CRT / e⁻ Scope</button>
+        </div>
+      </div>
+
+      <div id="f-wiens">
+        <div style="background:rgba(0,229,255,.05);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;margin-bottom:16px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--gold)">
+          λ_max × T = 2.898 × 10⁻³ m·K &nbsp;&nbsp; | &nbsp;&nbsp; T_K = T_°C + 273
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>Temperature T (K) — leave blank to solve</label><input type="number" id="w-T" placeholder="e.g. 6000"></div>
+          <div class="field"><label>λ_max (m) — leave blank to solve</label><input type="number" id="w-L" placeholder="e.g. 4.83e-7"></div>
+        </div>
+      </div>
+
+      <div id="f-photon" style="display:none">
+        <div style="background:rgba(0,229,255,.05);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;margin-bottom:16px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--gold)">
+          E = hν = hc/λ = mc² &nbsp;&nbsp; | &nbsp;&nbsp; P_L = E/c = h/λ
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>Frequency ν (Hz) — leave blank to solve</label><input type="number" id="pe-f" placeholder="e.g. 6e14"></div>
+          <div class="field"><label>Wavelength λ (m) — leave blank to solve</label><input type="number" id="pe-L" placeholder="e.g. 5e-7"></div>
+        </div>
+      </div>
+
+      <div id="f-photo" style="display:none">
+        <div style="background:rgba(0,229,255,.05);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;margin-bottom:16px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--gold)">
+          hν = hν_c + ½mₑv² &nbsp;&nbsp; | &nbsp;&nbsp; KE = E − E_w
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>Frequency ν (Hz)</label><input type="number" id="ph-f" placeholder="e.g. 9e14"></div>
+          <div class="field"><label>Critical frequency ν_c (Hz)</label><input type="number" id="ph-fc" placeholder="e.g. 5e14"></div>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>Or: Photon wavelength λ (m)</label><input type="number" id="ph-L" placeholder="e.g. 3.3e-7"></div>
+          <div class="field"><label>Or: Critical wavelength λ_c (m)</label><input type="number" id="ph-Lc" placeholder="e.g. 6e-7"></div>
+        </div>
+      </div>
+
+      <div id="f-debroglie" style="display:none">
+        <div style="background:rgba(0,229,255,.05);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;margin-bottom:16px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--gold)">
+          λ = h / mv &nbsp;&nbsp; | &nbsp;&nbsp; h = 6.626 × 10⁻³⁴ J·s
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>Mass m (kg) — blank = electron mass</label><input type="number" id="db-m" placeholder="9.1×10⁻³¹"></div>
+          <div class="field"><label>Velocity v (m/s)</label><input type="number" id="db-v" placeholder="e.g. 2e6"></div>
+        </div>
+      </div>
+
+      <div id="f-crt" style="display:none">
+        <div style="background:rgba(0,229,255,.05);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;margin-bottom:16px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--gold)">
+          eV = ½mₑv² &nbsp;&nbsp; | &nbsp;&nbsp; λ = h/mₑv &nbsp;&nbsp; | &nbsp;&nbsp; λ² = h²/(2mₑeV)
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>Accelerating voltage V (volts)</label><input type="number" id="crt-V" placeholder="e.g. 10000"></div>
+          <div class="field"><label>Or: Electron speed v (m/s) — to find λ</label><input type="number" id="crt-v" placeholder="e.g. 5.9e7"></div>
+        </div>
+      </div>
+
+      <button class="calc-btn" onclick="doCalc()">⚡ Calculate</button>
+
+      <div class="result-box" id="result-box">
+        <div id="result-content"></div>
+        <div id="result-note" class="result-note" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- Constants -->
+    <div class="card" style="margin-top:16px">
+      <div class="card-title"><div class="icon" style="background:rgba(255,213,79,.1)">🔢</div>Physical Constants</div>
+      <div class="constants">
+        <div class="const-item"><div class="const-name">Planck's constant h</div><div class="const-val">6.626 × 10⁻³⁴ J·s</div></div>
+        <div class="const-item"><div class="const-name">Speed of light c</div><div class="const-val">3 × 10⁸ m/s</div></div>
+        <div class="const-item"><div class="const-name">Electron mass mₑ</div><div class="const-val">9.1 × 10⁻³¹ kg</div></div>
+        <div class="const-item"><div class="const-name">Electron charge e</div><div class="const-val">1.6 × 10⁻¹⁹ C</div></div>
+        <div class="const-item"><div class="const-name">Wien constant</div><div class="const-val">2.898 × 10⁻³ m·K</div></div>
+        <div class="const-item"><div class="const-name">1 eV → Joules</div><div class="const-val">1.6 × 10⁻¹⁹ J</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ EM SPECTRUM ═══ -->
+  <section id="tab-spectrum" class="section">
+    <h2 class="page-title">Electromagnetic Spectrum</h2>
+
+    <div class="card">
+      <div class="spectrum-bar"></div>
+      <div class="spec-labels">
+        <span>← higher frequency, higher energy, shorter wavelength</span>
+        <span>longer wavelength →</span>
+      </div>
+
+      <div class="spec-row">
+        <div class="spec-dot" style="background:#a855f7"></div>
+        <div class="spec-name">Gamma rays</div>
+        <div class="spec-range">&lt; 0.01 nm</div>
+        <div class="spec-note">Highest energy · most penetrating · nuclear reactions</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-dot" style="background:#6366f1"></div>
+        <div class="spec-name">X-rays</div>
+        <div class="spec-range">0.01 – 10 nm</div>
+        <div class="spec-note">Medical imaging · Compton effect · penetrate soft tissue</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-dot" style="background:#8b5cf6"></div>
+        <div class="spec-name">Ultraviolet (UV)</div>
+        <div class="spec-range">10 – 400 nm</div>
+        <div class="spec-note">Causes photoelectric effect in metals · sunburn</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-dot" style="background:linear-gradient(135deg,#7c3aed,#16a34a,#dc2626)"></div>
+        <div class="spec-name">Visible light</div>
+        <div class="spec-range">400 – 700 nm</div>
+        <div class="spec-note">Human vision range · violet(400) → red(700)</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-dot" style="background:#dc2626"></div>
+        <div class="spec-name">Infrared (IR)</div>
+        <div class="spec-range">700 nm – 1 mm</div>
+        <div class="spec-note">Thermal radiation · night vision · 50% of solar emission</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-dot" style="background:#b45309"></div>
+        <div class="spec-name">Microwaves</div>
+        <div class="spec-range">1 mm – 1 m</div>
+        <div class="spec-note">Radar · remote sensing · microwave ovens</div>
+      </div>
+      <div class="spec-row" style="border:none">
+        <div class="spec-dot" style="background:#78350f"></div>
+        <div class="spec-name">Radio waves</div>
+        <div class="spec-range">&gt; 1 m</div>
+        <div class="spec-note">Lowest energy · communications · MRI</div>
+      </div>
+    </div>
+
+    <div class="card card-accent">
+      <div class="card-title"><div class="icon" style="background:rgba(0,229,255,.1)">🌈</div>Visible Spectrum</div>
+      <div class="vis-band">
+        <div class="vis-seg" style="background:#6d28d9"><span>400</span></div>
+        <div class="vis-seg" style="background:#4c1d95"><span>420</span></div>
+        <div class="vis-seg" style="background:#1e40af"><span>450</span></div>
+        <div class="vis-seg" style="background:#1d4ed8"><span>470</span></div>
+        <div class="vis-seg" style="background:#0891b2"><span>490</span></div>
+        <div class="vis-seg" style="background:#16a34a"><span>530</span></div>
+        <div class="vis-seg" style="background:#65a30d"><span>560</span></div>
+        <div class="vis-seg" style="background:#ca8a04"><span>580</span></div>
+        <div class="vis-seg" style="background:#ea580c"><span>610</span></div>
+        <div class="vis-seg" style="background:#dc2626"><span>650</span></div>
+        <div class="vis-seg" style="background:#991b1b"><span>700</span></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace">
+        <span>Violet (400 nm)</span><span>← wavelength in nm →</span><span>Red (700 nm)</span>
+      </div>
+    </div>
+
+    <div class="card card-gold">
+      <div class="card-title"><div class="icon" style="background:rgba(255,213,79,.1)">☀</div>Solar Spectrum Breakdown</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <div style="font-size:13px;color:var(--text2);margin-bottom:10px;font-weight:500">Sun (T ≈ 6000 K)</div>
+          <div style="display:flex;height:20px;border-radius:6px;overflow:hidden;margin-bottom:6px">
+            <div style="flex:5;background:#dc2626" title="IR 50%"></div>
+            <div style="flex:4;background:#16a34a" title="Visible 40%"></div>
+            <div style="flex:1;background:#8b5cf6" title="UV 10%"></div>
+          </div>
+          <div style="font-size:11px;color:var(--text2)">50% IR &nbsp;·&nbsp; 40% Visible &nbsp;·&nbsp; 10% UV</div>
+        </div>
+        <div>
+          <div style="font-size:13px;color:var(--text2);margin-bottom:10px;font-weight:500">Lamp (T ≈ 3000 K)</div>
+          <div style="display:flex;height:20px;border-radius:6px;overflow:hidden;margin-bottom:6px">
+            <div style="flex:8;background:#dc2626" title="IR 80%"></div>
+            <div style="flex:2;background:#16a34a" title="Visible 20%"></div>
+          </div>
+          <div style="font-size:11px;color:var(--text2)">80% IR &nbsp;·&nbsp; 20% Visible</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    Ch 5 · Wave–Particle Duality &nbsp;·&nbsp; All formulas verified &nbsp;·&nbsp; Mo.Ake Physics
+  </footer>
+</div>
+
+<script>
+// ── Canvas Particle Field ──
+const canvas = document.getElementById('canvas-bg');
+const ctx = canvas.getContext('2d');
+let particles = [], W, H;
+
+function resize(){
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function initParticles(){
+  particles = [];
+  const count = Math.floor(W * H / 14000);
+  for(let i=0;i<count;i++){
+    particles.push({
+      x: Math.random()*W, y: Math.random()*H,
+      vx:(Math.random()-.5)*.3, vy:(Math.random()-.5)*.3,
+      r: Math.random()*1.8+.4,
+      a: Math.random()*.5+.1,
+      pulse: Math.random()*Math.PI*2
+    });
+  }
+}
+initParticles();
+
+let frame=0;
+function animParticles(){
+  ctx.clearRect(0,0,W,H);
+  frame++;
+  particles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.pulse+=.02;
+    if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+    if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+    const a = p.a*(0.6+0.4*Math.sin(p.pulse));
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(0,229,255,${a})`;
+    ctx.fill();
+  });
+  // Draw connections
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x;
+      const dy=particles[i].y-particles[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<100){
+        ctx.beginPath();
+        ctx.strokeStyle=`rgba(0,229,255,${.06*(1-d/100)})`;
+        ctx.lineWidth=.5;
+        ctx.moveTo(particles[i].x,particles[i].y);
+        ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(animParticles);
+}
+animParticles();
+
+// ── Wave Visualizer ──
+const wc = document.getElementById('wave-canvas');
+const wctx = wc.getContext('2d');
+let wt=0;
+const waves=[
+  {A:.6,f:.025,speed:.04,col:'rgba(0,229,255,.7)',offset:0},
+  {A:.4,f:.04,speed:.06,col:'rgba(179,157,219,.5)',offset:1.5},
+  {A:.3,f:.06,speed:.08,col:'rgba(255,213,79,.4)',offset:3},
+];
+
+function resizeWave(){
+  wc.width=wc.offsetWidth*window.devicePixelRatio||wc.offsetWidth;
+  wc.height=60*window.devicePixelRatio||60;
+  wctx.scale(window.devicePixelRatio||1,window.devicePixelRatio||1);
+}
+resizeWave();
+window.addEventListener('resize',resizeWave);
+
+function animWave(){
+  const cw=wc.offsetWidth, ch=60;
+  wctx.clearRect(0,0,cw,ch);
+  wt+=.015;
+  waves.forEach(w=>{
+    wctx.beginPath();
+    for(let x=0;x<=cw;x+=2){
+      const y=ch/2+ch*w.A*Math.sin(x*w.f+wt*w.speed*100+w.offset);
+      x===0?wctx.moveTo(x,y):wctx.lineTo(x,y);
+    }
+    wctx.strokeStyle=w.col;
+    wctx.lineWidth=1.5;
+    wctx.stroke();
+  });
+  requestAnimationFrame(animWave);
+}
+animWave();
+
+// ── Tab Switching ──
+function switchTab(btn,id){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+// ── Formula Toggle ──
+const fforms=['wiens','photon','photo','debroglie','crt'];
+function setFormula(btn,id){
+  document.querySelectorAll('.ftab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  fforms.forEach(f=>document.getElementById('f-'+f).style.display=f===id?'block':'none');
+  hideResult();
+}
+
+// ── Calculator ──
+const H_CONST=6.626e-34, C_CONST=3e8, ME=9.1e-31, E_CH=1.6e-19, WIEN=2.898e-3;
+
+function fmt(n){
+  if(n===0)return'0';
+  const abs=Math.abs(n);
+  if(abs>=0.0001&&abs<1e6)return parseFloat(n.toPrecision(5)).toString();
+  return n.toExponential(4);
+}
+function fmtEV(J){return fmt(J/E_CH)}
+function hideResult(){
+  const rb=document.getElementById('result-box');
+  rb.classList.remove('show','err');
+}
+
+function showRes(rows,note,isErr){
+  const rb=document.getElementById('result-box');
+  rb.className='result-box show'+(isErr?' err':'');
+  let html='';
+  rows.forEach(r=>{
+    html+=`<div class="result-row">
+      <span class="result-key">${r.k}</span>
+      <span class="result-val">${fmt(r.v)}<span class="result-unit">${r.u}</span></span>
+    </div>`;
+    if(r.v2!==undefined){
+      html+=`<div class="result-row">
+        <span class="result-key">${r.k} (eV)</span>
+        <span class="result-val">${fmt(r.v2)}<span class="result-unit">eV</span></span>
+      </div>`;
+    }
+  });
+  document.getElementById('result-content').innerHTML=html;
+  const rn=document.getElementById('result-note');
+  if(note){rn.style.display='block';rn.textContent=note;}
+  else rn.style.display='none';
+}
+
+function doCalc(){
+  const active=document.querySelector('.ftab.active').textContent.trim();
+
+  if(active.includes('Wien')){
+    const T=+document.getElementById('w-T').value||0;
+    const L=+document.getElementById('w-L').value||0;
+    if(T&&!L){
+      const lam=WIEN/T;
+      showRes([{k:'λ_max',v:lam,u:'m'},{k:'λ_max',v:lam*1e9,u:'nm'}],`At T = ${T} K → peak at ${fmt(lam*1e9)} nm`);
+    } else if(L&&!T){
+      const temp=WIEN/L;
+      showRes([{k:'Temperature T',v:temp,u:'K'},{k:'Temperature T',v:temp-273,u:'°C'}],`λ_max = ${L} m → T = ${fmt(temp)} K`);
+    } else showRes([{k:'Error',v:NaN,u:''}],'Enter either T or λ_max — not both.',true);
+  }
+
+  else if(active.includes('Photon')){
+    const f=+document.getElementById('pe-f').value||0;
+    const L=+document.getElementById('pe-L').value||0;
+    if(f&&!L){
+      const E=H_CONST*f, P=H_CONST*f/C_CONST, lam=C_CONST/f;
+      showRes([
+        {k:'Energy E',v:E,u:'J',v2:E/E_CH},
+        {k:'Momentum P_L',v:P,u:'kg·m/s'},
+        {k:'Wavelength λ',v:lam,u:'m'}
+      ],`ν = ${fmt(f)} Hz`);
+    } else if(L&&!f){
+      const E=H_CONST*C_CONST/L, P=H_CONST/L, freq=C_CONST/L;
+      showRes([
+        {k:'Energy E',v:E,u:'J',v2:E/E_CH},
+        {k:'Momentum P_L',v:P,u:'kg·m/s'},
+        {k:'Frequency ν',v:freq,u:'Hz'}
+      ],`λ = ${L} m`);
+    } else showRes([{k:'Error',v:NaN,u:''}],'Enter either ν or λ — not both.',true);
+  }
+
+  else if(active.includes('Photo')){
+    const f=+document.getElementById('ph-f').value||0;
+    const fc=+document.getElementById('ph-fc').value||0;
+    const L=+document.getElementById('ph-L').value||0;
+    const Lc=+document.getElementById('ph-Lc').value||0;
+    let E=0,Ew=0;
+    if(f)E=H_CONST*f; else if(L)E=H_CONST*C_CONST/L;
+    if(fc)Ew=H_CONST*fc; else if(Lc)Ew=H_CONST*C_CONST/Lc;
+    if(!E||!Ew){showRes([{k:'Error',v:NaN,u:''}],'Enter (ν or λ) AND (ν_c or λ_c).',true);return;}
+    const KE=E-Ew;
+    if(KE<0){showRes([{k:'Result',v:0,u:''}],`E (${fmt(E/E_CH)} eV) < E_w (${fmt(Ew/E_CH)} eV). No electrons emitted.`,false);return;}
+    const v=Math.sqrt(2*KE/ME);
+    showRes([
+      {k:'KE of electron',v:KE,u:'J',v2:KE/E_CH},
+      {k:'Work function E_w',v:Ew,u:'J',v2:Ew/E_CH},
+      {k:'Electron speed v',v:v,u:'m/s'}
+    ],KE===0?'ν = ν_c: electron barely liberated (KE = 0)':'');
+  }
+
+  else if(active.includes('De Broglie')){
+    const m=+document.getElementById('db-m').value||ME;
+    const v=+document.getElementById('db-v').value||0;
+    if(!v){showRes([{k:'Error',v:NaN,u:''}],'Enter velocity v.',true);return;}
+    const lam=H_CONST/(m*v), p=m*v;
+    showRes([
+      {k:'λ (De Broglie)',v:lam,u:'m'},
+      {k:'Momentum p',v:p,u:'kg·m/s'}
+    ],`Mass used: ${fmt(m)} kg`);
+  }
+
+  else if(active.includes('CRT')){
+    const V=+document.getElementById('crt-V').value||0;
+    const v=+document.getElementById('crt-v').value||0;
+    if(V){
+      const speed=Math.sqrt(2*E_CH*V/ME), lam=H_CONST/(ME*speed);
+      showRes([
+        {k:'Electron speed v',v:speed,u:'m/s'},
+        {k:'Wavelength λ',v:lam,u:'m'}
+      ],`eV = ½mₑv²  →  v = √(2eV/mₑ)  →  λ = h/mₑv`);
+    } else if(v){
+      const lam=H_CONST/(ME*v);
+      showRes([{k:'Wavelength λ',v:lam,u:'m'}],`λ = h / mₑv`);
+    } else {
+      showRes([{k:'Error',v:NaN,u:''}],'Enter voltage V or speed v.',true);
+    }
+  }
+}
+
+// Enter key triggers calc
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('tab-calculator').classList.contains('active'))doCalc();
+});
+</script>
+</body>
+</html>
